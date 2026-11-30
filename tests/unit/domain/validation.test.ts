@@ -23,20 +23,18 @@ describe('validateTask (RN01, RN02)', () => {
     expect(hasErrors(validateTask(validTask, TODAY))).toBe(false);
   });
 
-
-it.each([
-  { durationMinutes: 0, message: 'A duração deve ser maior que zero.' },
-  { durationMinutes: -30, message: 'A duração deve ser maior que zero.' },
-  { durationMinutes: 200 * 60 + 30, message: 'A duração máxima é de 200h.' },
-])(
-  'rejeita duração $durationMinutes (BVA)',
-  ({ durationMinutes, message }) => {
-    expect(
-      validateTask({ ...validTask, durationMinutes }, TODAY).durationMinutes,
-    ).toBe(message);
-  },
-);
-
+  it.each([
+    { durationMinutes: 0, message: 'A duração deve ser maior que zero.' },
+    { durationMinutes: -30, message: 'A duração deve ser maior que zero.' },
+    { durationMinutes: 200 * 60 + 30, message: 'A duração máxima é de 200h.' },
+  ])(
+    'rejeita duração $durationMinutes (BVA)',
+    ({ durationMinutes, message }) => {
+      expect(
+        validateTask({ ...validTask, durationMinutes }, TODAY).durationMinutes,
+      ).toBe(message);
+    },
+  );
 
   it.each([30, 200 * 60])('aceita duração-limite %i', (durationMinutes) => {
     expect(validateTask({ ...validTask, durationMinutes }, TODAY).durationMinutes).toBeUndefined();
@@ -76,12 +74,31 @@ describe('validateCommitment (RN10)', () => {
     expect(hasErrors(validateCommitment(validCommitment))).toBe(false);
   });
 
-  it('fim igual ao início é rejeitado; início + 30 min é aceito (BVA)', () => {
-    expect(validateCommitment({ ...validCommitment, end: validCommitment.start }).end).toBe(
-      'O horário de fim deve ser depois do início.',
-    );
+  it('rejeita fim igual ou anterior ao início e aceita 30 minutos (BVA)', () => {
+    const mensagem = 'O horário de fim deve ser depois do início.';
+
     expect(
-      validateCommitment({ ...validCommitment, end: validCommitment.start + 30 }).end,
+      validateCommitment({
+        ...validCommitment,
+        start: 10 * 60,
+        end: 10 * 60,
+      }).end,
+    ).toBe(mensagem);
+
+    expect(
+      validateCommitment({
+        ...validCommitment,
+        start: 10 * 60,
+        end: 9 * 60 + 30,
+      }).end,
+    ).toBe(mensagem);
+
+    expect(
+      validateCommitment({
+        ...validCommitment,
+        start: 10 * 60,
+        end: 10 * 60 + 30,
+      }).end,
     ).toBeUndefined();
   });
 

@@ -3,6 +3,7 @@ import { CLOCK_MESSAGES, DURATION_MESSAGES, maskClock, parseClock, parseDuration
 
 describe('parseClock', () => {
   it.each([
+    ['19:00', 1140], // RN17: horário válido
     ['19:30', 1170],
     ['1930', 1170],
     ['19h30', 1170],
@@ -45,6 +46,7 @@ describe('parseDuration', () => {
   it.each([
     ['', DURATION_MESSAGES.empty],
     ['0', DURATION_MESSAGES.zero],
+    ['15min', DURATION_MESSAGES.slot], // RN02: 15 minutos rejeitados
     ['1:15', DURATION_MESSAGES.slot],
     ['20min', DURATION_MESSAGES.slot],
     ['1:75', DURATION_MESSAGES.invalid],
