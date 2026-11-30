@@ -23,13 +23,20 @@ describe('validateTask (RN01, RN02)', () => {
     expect(hasErrors(validateTask(validTask, TODAY))).toBe(false);
   });
 
-  it.each([
-    [0, 'A duração deve ser maior que zero.'],
-    [-30, 'A duração deve ser maior que zero.'],
-    [200 * 60 + 30, 'A duração máxima é de 200h.'],
-  ])('rejeita duração %i (BVA)', (durationMinutes, message) => {
-    expect(validateTask({ ...validTask, durationMinutes }, TODAY).durationMinutes).toBe(message);
-  });
+
+it.each([
+  { durationMinutes: 0, message: 'A duração deve ser maior que zero.' },
+  { durationMinutes: -30, message: 'A duração deve ser maior que zero.' },
+  { durationMinutes: 200 * 60 + 30, message: 'A duração máxima é de 200h.' },
+])(
+  'rejeita duração $durationMinutes (BVA)',
+  ({ durationMinutes, message }) => {
+    expect(
+      validateTask({ ...validTask, durationMinutes }, TODAY).durationMinutes,
+    ).toBe(message);
+  },
+);
+
 
   it.each([30, 200 * 60])('aceita duração-limite %i', (durationMinutes) => {
     expect(validateTask({ ...validTask, durationMinutes }, TODAY).durationMinutes).toBeUndefined();
@@ -97,7 +104,7 @@ const validSettings: UserSettings = {
   breakMinutes: 0,
 };
 
-describe('validateSettings (RN09, RF12)', () => {
+describe('validateSettings (RN09, RF12, RN19, RN21)', () => {
   it('aceita configurações válidas', () => {
     expect(hasErrors(validateSettings(validSettings))).toBe(false);
   });
@@ -117,32 +124,57 @@ describe('validateSettings (RN09, RF12)', () => {
     expect(validateSettings({ ...validSettings, weekendLimitMinutes: 300 }).weekendLimitMinutes).toBeUndefined();
   });
 
-  it('dormir e acordar no mesmo horário é rejeitado', () => {
+  it('dormir e acordar no mesmo horário é rejeitado (RN19)', () => {
     expect(validateSettings({ ...validSettings, sleepEnd: 23 * 60 }).sleepEnd).toBe(
       'Os horários de dormir e acordar não podem ser iguais.',
     );
   });
 
-  it('precisa ficar acordado pelo menos 1 hora', () => {
+  it('rejeita menos de 1 hora acordado (RN19)', () => {
     expect(validateSettings({ ...validSettings, sleepStart: 8 * 60, sleepEnd: 7 * 60 + 30 }).sleepEnd).toBe(
       'Você precisa ficar acordado pelo menos 1 hora por dia.',
     );
   });
 
-  it('rejeita horários fora da grade, 7 dias de descanso, período e pausa inválidos', () => {
+  it('aceita exatamente 1 hora acordado (RN19 - BVA)', () => {
+    expect(
+      validateSettings({
+        ...validSettings,
+        sleepStart: 23 * 60,
+        sleepEnd: 22 * 60,
+      }).sleepEnd,
+    ).toBeUndefined();
+  });
+
+  it('aceita 6 dias de descanso e rejeita 7 (RN21 - BVA)', () => {
+    expect(
+      validateSettings({
+        ...validSettings,
+        restDays: [0, 1, 2, 3, 4, 5],
+      }).restDays,
+    ).toBeUndefined();
+
+    expect(
+      validateSettings({
+        ...validSettings,
+        restDays: [0, 1, 2, 3, 4, 5, 6],
+      }).restDays,
+    ).toBeDefined();
+  });
+
+  it('rejeita horários fora da grade, período e pausa inválidos', () => {
     const errors = validateSettings({
       ...validSettings,
       sleepStart: 10,
       sleepEnd: 9999,
-      restDays: [0, 1, 2, 3, 4, 5, 6],
       preferredPeriod: 'madrugada' as never,
       breakMinutes: 15,
     });
-    expect(Object.keys(errors).sort()).toEqual(['breakMinutes', 'preferredPeriod', 'restDays', 'sleepEnd', 'sleepStart']);
+    expect(Object.keys(errors).sort()).toEqual(['breakMinutes', 'preferredPeriod', 'sleepEnd', 'sleepStart']);
   });
 });
 
-describe('sleepWarning', () => {
+describe('sleepWarning (RN16)', () => {
   it('avisa com menos de 8 h de sono e não avisa com 8 h (BVA)', () => {
     expect(sleepWarning({ sleepStart: 23 * 60 + 30, sleepEnd: 7 * 60 })).toMatch(/7h30 de sono/);
     expect(sleepWarning({ sleepStart: 23 * 60, sleepEnd: 7 * 60 })).toBeNull();
