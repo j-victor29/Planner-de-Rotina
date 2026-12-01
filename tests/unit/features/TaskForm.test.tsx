@@ -38,4 +38,33 @@ describe('TaskForm (US03)', () => {
     expect(screen.getByText('O prazo não pode ser anterior a hoje.')).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
   });
+
+  it('duração aceita só números, no estilo maquininha (até 4 dígitos)', async () => {
+    render(<TaskForm today={TODAY} onSubmit={vi.fn()} />);
+    const field = screen.getByLabelText('Quanto tempo leva?');
+
+    await userEvent.type(field, '5');
+    expect(field).toHaveValue('00h05');
+    await userEvent.type(field, '30');
+    expect(field).toHaveValue('05h30');
+    await userEvent.type(field, '7');
+    expect(field).toHaveValue('53h07');
+    await userEvent.type(field, '9');
+    expect(field).toHaveValue('53h07');
+    await userEvent.type(field, '{Backspace}');
+    expect(field).toHaveValue('05h30');
+    await userEvent.type(field, 'abc');
+    expect(field).toHaveValue('05h30');
+  });
+
+  it('ao editar, mostra a duração salva no formato do campo', () => {
+    render(
+      <TaskForm
+        today={TODAY}
+        onSubmit={vi.fn()}
+        initialValue={{ title: 'TCC', durationMinutes: 150, deadline: '2026-11-27', priority: 'media' }}
+      />,
+    );
+    expect(screen.getByLabelText('Quanto tempo leva?')).toHaveValue('02h30');
+  });
 });

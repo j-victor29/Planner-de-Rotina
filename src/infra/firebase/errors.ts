@@ -5,9 +5,9 @@ const MESSAGES: Record<string, string> = {
   'auth/wrong-password': 'E-mail ou senha inválidos.',
   'auth/user-not-found': 'E-mail ou senha inválidos.',
   'auth/invalid-email': 'Informe um e-mail válido.',
-  'auth/email-already-in-use': 'Já existe uma conta com este e-mail.',
+  'auth/email-already-in-use': 'Já existe uma conta com este e-mail. Se ela foi criada com o Google, use "Continuar com Google".',
   'auth/account-exists-with-different-credential':
-    'Este e-mail já está cadastrado com senha. Entre com e-mail e senha.',
+    'Este e-mail já está ligado a outra forma de login. Entre do mesmo jeito que você usou no cadastro.',
   'auth/weak-password': 'A senha precisa ter pelo menos 8 caracteres.',
   'auth/too-many-requests': 'Muitas tentativas. Aguarde alguns minutos e tente de novo.',
   'auth/network-request-failed': 'Sem conexão. Verifique sua internet e tente de novo.',

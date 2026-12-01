@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLOCK_MESSAGES, DURATION_MESSAGES, maskClock, parseClock, parseDuration } from '@/domain';
+import { CLOCK_MESSAGES, DURATION_MESSAGES, durationInputText, maskClock, maskDuration, parseClock, parseDuration } from '@/domain';
 
 describe('parseClock', () => {
   it.each([
@@ -64,5 +64,48 @@ describe('maskClock', () => {
     expect(maskClock('1930')).toBe('19:30');
     expect(maskClock('19h30x')).toBe('19:30');
     expect(maskClock('193045')).toBe('19:30');
+  });
+});
+describe('maskDuration (maquininha)', () => {
+  it('cada número entra pela direita e empurra os zeros', () => {
+    expect(maskDuration('5')).toBe('00h05');
+    expect(maskDuration('00h053')).toBe('00h53');
+    expect(maskDuration('00h530')).toBe('05h30');
+    expect(maskDuration('05h301')).toBe('53h01');
+  });
+
+  it('apagar devolve os dígitos para a direita', () => {
+    expect(maskDuration('05h3')).toBe('00h53');
+    expect(maskDuration('00h0')).toBe('');
+  });
+
+  it('aceita só números e no máximo 4 dígitos', () => {
+    expect(maskDuration('abc')).toBe('');
+    expect(maskDuration('2h30')).toBe('02h30');
+    expect(maskDuration('12345')).toBe('12h34');
+    expect(maskDuration('99h591')).toBe('99h59');
+    expect(maskDuration('0000')).toBe('');
+  });
+
+  it('o texto mascarado é lido pela parseDuration (meia em meia hora)', () => {
+    expect(parseDuration(maskDuration('500'))).toEqual({ ok: true, minutes: 300 });
+    expect(parseDuration(maskDuration('530'))).toEqual({ ok: true, minutes: 330 });
+    expect(parseDuration(maskDuration('520'))).toEqual({ ok: false, error: DURATION_MESSAGES.slot });
+    expect(parseDuration(maskDuration('5'))).toEqual({ ok: false, error: DURATION_MESSAGES.slot });
+  });
+});
+
+describe('durationInputText', () => {
+  it('converte minutos para o formato do campo', () => {
+    expect(durationInputText(150)).toBe('02h30');
+    expect(durationInputText(30)).toBe('00h30');
+    expect(durationInputText(600)).toBe('10h00');
+    expect(durationInputText(99 * 60 + 30)).toBe('99h30');
+  });
+
+  it('valores fora do campo ficam vazios', () => {
+    expect(durationInputText(0)).toBe('');
+    expect(durationInputText(Number.NaN)).toBe('');
+    expect(durationInputText(100 * 60)).toBe('');
   });
 });

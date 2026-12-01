@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import styles from './auth.module.css';
+import { useServices } from '@/app/providers/ServicesContext';
 import { useSession } from '@/app/providers/SessionContext';
 import { Alert } from '@/components/ui/Alert';
 import { errorMessage } from '@/utils/errors';
@@ -7,6 +8,7 @@ import { errorMessage } from '@/utils/errors';
 /** RF01 — entrar ou criar conta com a conta Google. */
 export function GoogleButton() {
   const { signInWithGoogle } = useSession();
+  const simulated = useServices().auth.simulated === true;
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
 
@@ -36,8 +38,11 @@ export function GoogleButton() {
           <path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z" />
           <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z" />
         </svg>
-        Continuar com Google
+        {simulated ? 'Continuar com Google (simulado)' : 'Continuar com Google'}
       </button>
+      {simulated && (
+        <p className={styles.simulatedNote}>Modo demonstração: entra com uma conta Google de exemplo, sem abrir o Google.</p>
+      )}
       <p className={styles.divider}>
         <span>ou com e-mail</span>
       </p>

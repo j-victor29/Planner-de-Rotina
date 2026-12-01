@@ -118,6 +118,7 @@ export function createMockServices(options: MockOptions = {}): AppServices {
   };
 
   const auth: AuthService = {
+    simulated: true,
     getCurrentUser: currentUser,
     onAuthChange(listener) {
       listeners.add(listener);

@@ -34,7 +34,7 @@ export const PERIOD_LABEL: Record<PreferredPeriod, string> = {
   manha: 'Manhã',
   tarde: 'Tarde',
   noite: 'Noite',
-  qualquer: 'Tanto faz',
+  qualquer: 'Sem preferência',
 };
 
 /** Horário para preencher um campo de texto (1440 vira "00:00"). */

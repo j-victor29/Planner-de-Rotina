@@ -6,7 +6,7 @@ import { TextField } from '@/components/ui/TextField';
 import {
   addDays,
   dateOf,
-  formatDuration,
+  durationInputText,
   fromJsDate,
   hasErrors,
   parseDuration,
@@ -46,7 +46,7 @@ export function TaskForm({
 }: TaskFormProps) {
   const currentDay = today ?? dateOf(fromJsDate(new Date()));
   const [title, setTitle] = useState(initialValue?.title ?? '');
-  const [duration, setDuration] = useState(initialValue ? formatDuration(initialValue.durationMinutes) : '');
+  const [duration, setDuration] = useState(initialValue ? durationInputText(initialValue.durationMinutes) : '');
   const [deadline, setDeadline] = useState(initialValue?.deadline ?? addDays(currentDay, 7));
   const [priority, setPriority] = useState<Priority>(initialValue?.priority ?? 'media');
   const [errors, setErrors] = useState<ValidationErrors<TaskInput>>({});
@@ -88,7 +88,6 @@ export function TaskForm({
           value={duration}
           onChange={setDuration}
           error={errors.durationMinutes}
-          hint="Ex.: 2, 2:30 ou 10h30."
         />
         <TextField
           label="Prazo"

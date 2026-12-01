@@ -112,7 +112,8 @@ test('Fluxo completo - cadastro, rotina, tarefa e planejamento', async ({ page }
 
   // Cadastro da primeira tarefa
   await page.getByLabel('Título', { exact: true }).fill('Trabalho de História');
-  await page.getByLabel('Quanto tempo leva?').pressSequentially('3h30');
+  await page.getByLabel('Quanto tempo leva?').pressSequentially('330');
+  await expect(page.getByLabel('Quanto tempo leva?')).toHaveValue('03h30');
 
   await page.getByRole('button', { name: 'Criar e ver minha semana' }).click();
 

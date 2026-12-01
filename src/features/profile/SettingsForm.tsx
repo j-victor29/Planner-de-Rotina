@@ -86,8 +86,7 @@ export function SettingsForm({
           value={draft.limit}
           onChange={(v) => set('limit', v)}
           error={errors.limit}
-          hint="Entre 1 e 16 horas. Ex.: 3 ou 2:30."
-          placeholder="Ex.: 3"
+          hint="Entre 1h e 16h, só números. Ex.: 0300 = 3h."
         />
         <label className={uiStyles.checkbox}>
           <input
@@ -103,8 +102,7 @@ export function SettingsForm({
             value={draft.weekendLimit}
             onChange={(v) => set('weekendLimit', v)}
             error={errors.weekendLimit}
-            hint="Entre 1 e 16 horas."
-            placeholder="Ex.: 2"
+            hint="Entre 1h e 16h, só números. Ex.: 0200 = 2h."
           />
         )}
         <SegmentedControl

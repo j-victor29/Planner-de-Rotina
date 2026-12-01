@@ -15,6 +15,7 @@
     "test:coverage": "vitest run --coverage",
     "emulators": "firebase emulators:start --only auth,firestore --project demo-planner",
     "test:integration": "firebase emulators:exec --only auth,firestore --project demo-planner \"vitest run --config vitest.integration.config.ts\"",
+    "test:e2e": "playwright test",
     "deploy:rules": "firebase deploy --only firestore:rules"
   },
   "dependencies": {

@@ -62,7 +62,7 @@ describe('login (RF01)', () => {
     const user = userEvent.setup();
     const { router } = renderApp('/');
     await user.click(screen.getAllByRole('button', { name: 'Entrar' })[0]!);
-    await user.click(await screen.findByRole('button', { name: 'Continuar com Google' }));
+    await user.click(await screen.findByRole('button', { name: 'Continuar com Google (simulado)' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/bem-vindo'));
     expect(await screen.findByRole('heading', { name: 'Vamos montar a sua semana' })).toBeInTheDocument();
   });

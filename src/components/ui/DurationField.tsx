@@ -1,4 +1,6 @@
+import type { SyntheticEvent } from 'react';
 import { TextField } from './TextField';
+import { maskDuration } from '@/domain/input';
 
 interface DurationFieldProps {
   label: string;
@@ -9,23 +11,36 @@ interface DurationFieldProps {
   placeholder?: string;
 }
 
-/** Duração digitada: "2", "2:30" ou "2h30". */
+/** Mantém o cursor no fim: os números sempre entram pela direita, como na maquininha. */
+function caretToEnd(event: SyntheticEvent<HTMLInputElement>) {
+  const input = event.currentTarget;
+  const end = input.value.length;
+  if (input.selectionStart !== end || input.selectionEnd !== end) input.setSelectionRange(end, end);
+}
+
+/**
+ * Duração digitada só com números, no estilo maquininha (até 4 dígitos):
+ * "5" → 00h05, "53" → 00h53, "530" → 05h30. A validação aceita meia em meia hora.
+ */
 export function DurationField({
   label,
   value,
   onChange,
   error,
-  hint = 'Ex.: 2, 2:30 ou 10h30 (de meia em meia hora).',
-  placeholder = 'Ex.: 2h30',
+  hint = 'Digite só números. Ex.: 0530 = 5h30 (de meia em meia hora).',
+  placeholder = '00h00',
 }: DurationFieldProps) {
   return (
     <TextField
       label={label}
       value={value}
-      inputMode="decimal"
+      inputMode="numeric"
       autoComplete="off"
       placeholder={placeholder}
-      onChange={(e) => onChange(e.target.value)}
+      onChange={(e) => onChange(maskDuration(e.target.value))}
+      onFocus={caretToEnd}
+      onClick={caretToEnd}
+      onKeyUp={caretToEnd}
       error={error}
       hint={hint}
     />

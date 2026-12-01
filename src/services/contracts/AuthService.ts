@@ -14,6 +14,8 @@ export interface Reauthentication {
 
 /** RF01, RF13 — autenticação. Implementações: infra/mock e infra/firebase. */
 export interface AuthService {
+  /** true quando o login é simulado (modo mock): o botão do Google não abre o Google de verdade. */
+  readonly simulated?: boolean;
   getCurrentUser(): UserProfile | null;
   /** Avisa sempre que o usuário muda. Retorna a função para cancelar. */
   onAuthChange(listener: (user: UserProfile | null) => void): () => void;

@@ -1,5 +1,5 @@
 import {
-  formatDuration,
+  durationInputText,
   hasErrors,
   parseClock,
   parseDuration,
@@ -28,9 +28,9 @@ export function toDraft(settings: UserSettings): SettingsDraft {
   return {
     bedtime: clockText(settings.sleepStart),
     wake: clockText(settings.sleepEnd),
-    limit: formatDuration(settings.dailyLimitMinutes),
+    limit: durationInputText(settings.dailyLimitMinutes),
     weekendDifferent: settings.weekendLimitMinutes !== null,
-    weekendLimit: formatDuration(settings.weekendLimitMinutes ?? settings.dailyLimitMinutes),
+    weekendLimit: durationInputText(settings.weekendLimitMinutes ?? settings.dailyLimitMinutes),
     preferredPeriod: settings.preferredPeriod,
     restDays: [...settings.restDays],
     breakMinutes: settings.breakMinutes,

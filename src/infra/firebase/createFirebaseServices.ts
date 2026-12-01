@@ -57,13 +57,24 @@ export interface FirebaseServicesOptions {
 const connectedToEmulators = new Set<string>();
 
 /**
+ * Provedor do Google que sempre mostra o seletor de contas. Sem `prompt: 'select_account'`
+ * o Google entra direto com a conta já logada no navegador (problema do QA-08).
+ * `loginHint` sugere a conta certa na reconfirmação (excluir conta).
+ */
+export function createGoogleProvider(loginHint?: string): GoogleAuthProvider {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters(loginHint ? { prompt: 'select_account', login_hint: loginHint } : { prompt: 'select_account' });
+  return provider;
+}
+
+/**
  * Serviços com Firebase Authentication + Cloud Firestore.
  * Estrutura dos dados: docs/arquitetura/modelo-de-dados.md.
  */
 export function createFirebaseServices(options: FirebaseServicesOptions = {}): AppServices {
   const config = options.config ?? readFirebaseConfig();
   if (!isFirebaseConfigured(config)) {
-    throw new Error('Firebase não configurado: preencha as variáveis VITE_FIREBASE_* no arquivo .env.local.');
+    throw new Error('Firebase não configurado: preencha as variáveis VITE_FIREBASE_* (no .env.local ou nas variáveis de ambiente da hospedagem).');
   }
   const appName = options.appName ?? '[DEFAULT]';
   const app = getApps().find((a) => a.name === appName) ?? initializeApp(config, appName);
@@ -147,7 +158,7 @@ export function createFirebaseServices(options: FirebaseServicesOptions = {}): A
       }),
     signInWithGoogle: () =>
       withFriendlyErrors(async () => {
-        const { user } = await signInWithPopup(auth, new GoogleAuthProvider());
+        const { user } = await signInWithPopup(auth, createGoogleProvider());
         await ensureUserDoc(user, user.displayName ?? user.email?.split('@')[0] ?? 'Usuário');
         return toProfile(user);
       }),
@@ -159,7 +170,7 @@ export function createFirebaseServices(options: FirebaseServicesOptions = {}): A
         if (!user) throw new Error('Usuário não autenticado.');
         // O Firebase exige login recente para excluir a conta.
         if (toProfile(user).provider === 'google') {
-          await reauthenticateWithPopup(user, new GoogleAuthProvider());
+          await reauthenticateWithPopup(user, createGoogleProvider(user.email ?? undefined));
         } else {
           if (!reauth.password) throw new Error('Digite sua senha para confirmar.');
           await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email ?? '', reauth.password));

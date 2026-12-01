@@ -25,7 +25,7 @@ describe('rascunho das preferências', () => {
       settings: null,
       errors: {
         bedtime: 'Use horários de meia em meia hora (ex.: 19:00 ou 19:30).',
-        weekendLimit: 'Digite a duração em horas (ex.: 2, 2:30 ou 2h30).',
+        weekendLimit: 'Digite a duração só com números (ex.: 0230 para 2h30).',
       },
     });
     expect(fromDraft({ ...toDraft(SETTINGS), limit: '20' }).errors).toEqual({
